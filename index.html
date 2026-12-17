@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>징비록 · 조선 팔도</title>
+    <link rel="icon" href="/jingbirok/seal.svg" type="image/svg+xml">
+    <script type="module" crossorigin src="/jingbirok/assets/index-WuL3NR0S.js"></script>
+    <link rel="stylesheet" crossorigin href="/jingbirok/assets/index-Cg2p8YkF.css">
+  </head>
+  <body>
+    <header>
+      <h1><img src="/jingbirok/seal.svg" alt="">징비록</h1>
+      <dl class="resources" aria-label="자원">
+        <div>
+          <dt>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M15 9V6l-2-2 3-2 3 2-2 2v3M6 19c0-6 4-10 10-10s10 4 10 10M4 21q12-4 24 0M15 10q-2 2-2 8m4-8q2 2 2 8M8 21l-2 7 5 1 1-8m12 0 2 7-5 1-1-8M11 25h10"/>
+            </svg>병력
+          </dt><dd id="manpower"></dd>
+        </div>
+        <div>
+          <dt>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M7 29Q20 20 20 6M19 10q-1-6 6-8 0 6-6 8ZM18 15q-6-1-6-8 6 2 6 8ZM15 20q-7-1-7-8 7 2 7 8ZM11 24Q4 23 3 17q6 0 8 7ZM19 14q4-6 10-4-4 6-10 4ZM16 20q4-6 10-3-5 5-10 3ZM12 25q4-4 10-1-6 4-10 1Z"/>
+            </svg>식량
+          </dt><dd id="food"></dd>
+        </div>
+        <div title="조선 육군과 수군의 부대별 평균 사기">
+          <dt>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M7 29V6m1 1c6-6 13 4 21 0l-5 6 4 5c-7 5-14-5-20 0Z"/><circle cx="7" cy="4" r="1.6"/><path d="M12 10l7 2m-7 1 4 1"/>
+            </svg>사기
+          </dt><dd id="morale"></dd>
+        </div>
+      </dl>
+      <div class="calendar">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="17" r="12" fill="currentColor"/>
+          <g fill="none" stroke-linecap="round" stroke-width="1.7">
+            <path d="M3 19h14l-4 4h16M16 27h17" stroke="#23302f" stroke-width="4.5"/>
+            <path d="M3 19h14l-4 4h16M16 27h17" stroke="currentColor"/>
+          </g>
+        </svg>
+        <span id="date"></span>
+      </div>
+      <button id="toggle" type="button" aria-keyshortcuts="Space">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span id="status"></span>
+      </button>
+      <div class="speeds" role="group" aria-label="시간 속도"><span>속도</span></div>
+    </header>
+    <main>
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="조선 팔도 지도">
+        <defs>
+          <pattern id="waves" patternUnits="userSpaceOnUse" width="68" height="36">
+            <rect width="68" height="36" fill="#75a8a4" opacity=".26"/>
+            <path d="M0 8Q8.5 1 17 8T34 8T51 8T68 8M0 12Q8.5 5 17 12T34 12T51 12T68 12M0 26Q8.5 33 17 26T34 26T51 26T68 26M0 30Q8.5 37 17 30T34 30T51 30T68 30" fill="none" stroke="#3a6964" stroke-width="1" opacity=".27"/>
+          </pattern>
+          <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="black"/><stop offset=".08" stop-color="white"/>
+            <stop offset=".9" stop-color="white"/><stop offset="1" stop-color="black"/>
+          </linearGradient>
+          <linearGradient id="sides">
+            <stop offset="0" stop-color="black"/><stop offset=".12" stop-color="white"/>
+            <stop offset=".89" stop-color="white"/><stop offset="1" stop-color="black"/>
+          </linearGradient>
+          <mask id="latitude"><rect x="-60" y="-68" width="950" height="1508" fill="url(#fade)"/></mask>
+          <mask id="longitude"><rect x="-60" y="-68" width="950" height="1508" fill="url(#sides)"/></mask>
+          <mask id="sea-latitude" maskContentUnits="objectBoundingBox">
+            <rect width="1" height="1" fill="url(#fade)"/>
+          </mask>
+          <mask id="sea-longitude" maskContentUnits="objectBoundingBox">
+            <rect width="1" height="1" fill="url(#sides)"/>
+          </mask>
+          <clipPath id="land-clip"></clipPath>
+        </defs>
+        <g mask="url(#sea-longitude)"><g id="ocean" mask="url(#sea-latitude)"></g></g>
+        <g mask="url(#longitude)"><g id="outside" mask="url(#latitude)"></g></g>
+        <g id="land"></g>
+        <g id="detail" clip-path="url(#land-clip)"></g>
+        <g id="route"></g>
+        <g id="seats"></g>
+      </svg>
+      <div class="map-title" aria-hidden="true">조선팔도<span></span></div>
+      <img class="compass" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02NSAtNjUgMTMwIDEzMCI+CiAgPGRlZnM+CiAgICA8ZyBpZD0idGlwIj4KICAgICAgPHBhdGggZD0iTS03IDBMMC00NCA3IDBaIiBmaWxsPSIjZjVlOWM5Ii8+CiAgICAgIDxwYXRoIGQ9Ik0wLTQ0TDcgMEgwWiIgZmlsbD0iY3VycmVudENvbG9yIi8+CiAgICA8L2c+CiAgICA8ZyBpZD0ibGVhZiI+CiAgICAgIDxwYXRoIGQ9Ik0tNC0zTDAtMzEgNC0zIiBmaWxsPSJjdXJyZW50Q29sb3IiLz4KICAgICAgPHBhdGggZD0iTTAtMjdWLTEyIiBzdHJva2U9IiNmNWU5YzkiLz4KICAgIDwvZz4KICAgIDxnIGlkPSJkb3RzIj4KICAgICAgPGNpcmNsZSBjeD0iMCIgY3k9Ii0zNSIgcj0iMS40Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tNS0zNnYyTTUtMzZ2MiIgLz4KICAgIDwvZz4KICA8L2RlZnM+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGQ0YTM2IiBzdHJva2Utd2lkdGg9IjEiIGNvbG9yPSIjNGQ0YTM2Ij4KICAgIDxjaXJjbGUgcj0iMzgiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICA8Y2lyY2xlIHI9IjMyLjUiLz4KICAgIDxjaXJjbGUgcj0iMjQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMyIvPgogICAgPGcgZmlsbD0iIzU2NGUzYyI+CiAgICAgIDx1c2UgaHJlZj0iI2RvdHMiIHRyYW5zZm9ybT0icm90YXRlKDIyLjUpIi8+PHVzZSBocmVmPSIjZG90cyIgdHJhbnNmb3JtPSJyb3RhdGUoNjcuNSkiLz4KICAgICAgPHVzZSBocmVmPSIjZG90cyIgdHJhbnNmb3JtPSJyb3RhdGUoMTEyLjUpIi8+PHVzZSBocmVmPSIjZG90cyIgdHJhbnNmb3JtPSJyb3RhdGUoMTU3LjUpIi8+CiAgICAgIDx1c2UgaHJlZj0iI2RvdHMiIHRyYW5zZm9ybT0icm90YXRlKDIwMi41KSIvPjx1c2UgaHJlZj0iI2RvdHMiIHRyYW5zZm9ybT0icm90YXRlKDI0Ny41KSIvPgogICAgICA8dXNlIGhyZWY9IiNkb3RzIiB0cmFuc2Zvcm09InJvdGF0ZSgyOTIuNSkiLz48dXNlIGhyZWY9IiNkb3RzIiB0cmFuc2Zvcm09InJvdGF0ZSgzMzcuNSkiLz4KICAgIDwvZz4KICAgIDx1c2UgaHJlZj0iI2xlYWYiIHRyYW5zZm9ybT0icm90YXRlKDQ1KSIvPjx1c2UgaHJlZj0iI2xlYWYiIHRyYW5zZm9ybT0icm90YXRlKDEzNSkiLz4KICAgIDx1c2UgaHJlZj0iI2xlYWYiIHRyYW5zZm9ybT0icm90YXRlKDIyNSkiLz48dXNlIGhyZWY9IiNsZWFmIiB0cmFuc2Zvcm09InJvdGF0ZSgzMTUpIi8+CiAgICA8dXNlIGhyZWY9IiN0aXAiIHRyYW5zZm9ybT0icm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3RpcCIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwKSIvPgogICAgPHVzZSBocmVmPSIjdGlwIiB0cmFuc2Zvcm09InJvdGF0ZSgyNzApIi8+PHVzZSBocmVmPSIjdGlwIiBjb2xvcj0iI2FiMzYyNiIgc3Ryb2tlPSIjYWIzNjI2Ii8+CiAgICA8Y2lyY2xlIHI9IjciIGZpbGw9IiNlOWQ5YjciLz48Y2lyY2xlIHI9IjMiIGZpbGw9IiM0ZDRhMzYiLz4KICA8L2c+CiAgPGcgZm9udC1mYW1pbHk9IkFwcGxlTXl1bmdqbyxzZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMzNzM1MmEiPgogICAgPHRleHQgeT0iLTQ5IiBmaWxsPSIjOTYyYzFmIj7rtoE8L3RleHQ+PHRleHQgeT0iNTkiPuuCqDwvdGV4dD4KICAgIDx0ZXh0IHg9Ii01NCIgeT0iNSI+7IScPC90ZXh0Pjx0ZXh0IHg9IjU0IiB5PSI1Ij7rj5k8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="위쪽이 북쪽">
+      <section class="journal" aria-labelledby="log-heading">
+        <h2 id="log-heading">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 5q5-2 10 2 5-4 10-2v16q-5-2-10 2-5-4-10-2ZM14 7v16M1 8v16q6-2 13 1 7-3 13-1V8M8 9v8m3-7v6m6-6v8m3-9v6"/></svg>
+          징비록
+        </h2>
+        <div id="entries" role="log"></div>
+      </section>
+      <nav class="map-tools" aria-label="지도 배율">
+        <button id="zoom-in" aria-label="확대" title="확대" type="button">+</button>
+        <button id="zoom-out" aria-label="축소" title="축소" type="button">−</button>
+        <button id="fit" type="button" title="지도 전체 보기">전도</button>
+      </nav>
+      <aside id="panel" aria-labelledby="region-title" hidden>
+        <button id="close" type="button" aria-keyshortcuts="Escape" aria-label="닫기" title="닫기 (이스케이프)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3"/></svg>
+        </button>
+        <div class="region-heading">
+          <span id="province"></span>
+          <h2 id="region-title"></h2>
+        </div>
+        <div class="region-body">
+          <dl id="facts"></dl>
+          <section id="battle-info" hidden></section>
+          <div id="unit-info" hidden>
+            <small id="basis"></small>
+            <p id="unit-status"></p>
+            <div class="actions">
+              <button id="fortify">농성</button>
+              <button id="split">나누기</button>
+              <button id="merge">합치기</button>
+              <button id="retreat" aria-controls="retreat-targets" aria-expanded="false" disabled>후퇴</button>
+            </div>
+            <div id="retreat-targets" hidden></div>
+            <div id="partners" hidden></div>
+            <p id="restrictions" hidden></p>
+            <p id="message" role="status"></p>
+          </div>
+          <div id="recruitment" hidden>
+            <button id="recruit" aria-describedby="recruit-cost recruit-reason">모병</button>
+            <div id="recruit-cost"><strong></strong><small></small></div>
+            <p id="recruit-reason" role="status"></p>
+          </div>
+          <div id="region-info">
+            <h3>이웃 구역</h3>
+            <dl id="neighbors"></dl>
+          </div>
+          <section id="roster" hidden>
+            <h3></h3>
+            <div></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <dialog class="scroll" id="scroll" aria-labelledby="scroll-title" aria-describedby="scroll-date scroll-text">
+      <div class="scroll-paper">
+        <p class="scroll-date" id="scroll-date"></p>
+        <h2 id="scroll-title"></h2>
+        <p id="scroll-text"></p>
+        <button type="button" autofocus aria-keyshortcuts="Enter Escape">닫기</button>
+        <svg class="scroll-ink" viewBox="0 0 440 92" aria-hidden="true">
+          <g id="mountain-ink">
+            <g fill="#58614e" fill-opacity=".12" stroke="#535944" stroke-linejoin="round">
+              <path d="M0 48Q9 41 14 43L27 30 36 39 61 12 85 36 99 28 113 46 118 44 145 68 157 66 191 92H0Z"/>
+              <path d="M0 50L24 26 42 58 48 54 71 78 87 69 116 92H0ZM276 92L309 73 317 75 345 49 353 53 364 35 373 40 399 8 418 33 424 28 440 43V92Z"/>
+              <path d="M338 92L364 73 374 76 392 53 402 59 419 37 440 65V92Z"/>
+              <path fill="none" d="M26 35L33 56M31 51L35 61M60 17L40 51M60 23L50 46M60 30L56 43M97 34L90 46M399 14L384 46M397 26L391 43M360 52L350 67M418 42L409 63M417 52L414 64"/>
+            </g>
+            <path fill="none" stroke="#967037" d="M4 69H72Q81 69 80 62T70 62H46M49 74H91Q94 67 102 70T111 76H148M391 29H348C340 29 341 20 347 20S351 25 357 25H367M438 73H351Q346 62 338 70H310M322 78H381"/>
+          </g>
+        </svg>
+      </div>
+    </dialog>
+    <dialog class="scroll" id="result" aria-labelledby="result-title" aria-describedby="result-date result-reason">
+      <div class="scroll-paper">
+        <p class="scroll-date" id="result-date"></p>
+        <h2 id="result-title" tabindex="-1" autofocus></h2>
+        <p id="result-reason"></p>
+        <dl id="result-dates" aria-label="주요 기록"></dl>
+        <button type="button" id="restart">다시 시작</button>
+        <svg class="scroll-ink" viewBox="0 0 440 92" aria-hidden="true"><use href="#mountain-ink"/></svg>
+      </div>
+    </dialog>
+    <footer>
+      <span>시군구 경계 가공 · geoBoundaries ADM2</span>
+      <span>남한 · citypopulation.de <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
+      <span>북한 · WFP, OCHA ROAP <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a></span>
+      <span>주변국·큰 강·빈 땅 채움 · Natural Earth (공공 영역)</span>
+    </footer>
+  </body>
+</html>
